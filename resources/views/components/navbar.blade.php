@@ -21,7 +21,7 @@
             </a>
 
             {{-- Hire Me button --}}
-            <a href="#contact" style="background:#0f172a;color:#fff;font-weight:600;font-size:0.9rem;padding:0.6rem 1.5rem;border-radius:9999px;text-decoration:none;white-space:nowrap;transition:all 0.2s;flex-shrink:0;" onmouseover="this.style.background='#1e293b';this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#0f172a';this.style.transform='none';this.style.boxShadow='none'" class="hire-btn">
+            <a href="#contact" style="background:#0f172a;color:#fff;font-weight:600;font-size:0.9rem;padding:0.6rem 1.5rem;border-radius:9999px;text-decoration:none;white-space:nowrap;transition:all 0.2s;flex-shrink:0;" onmouseover="this.style.background='#1e293b';this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#0f172a';this.style.transform='none';this.style.boxShadow='none'" class="hire-btn desk-only">
                 {{ __('Hire Me') }}
             </a>
             
@@ -73,9 +73,11 @@
     color: #0D9488;
 }
 
+.desk-only{display:none!important;}
 @media(min-width:768px){
     .md-nav{display:flex!important;}
     .mob-only{display:none!important;}
+    .desk-only{display:inline-flex!important;}
 }
 </style>
 

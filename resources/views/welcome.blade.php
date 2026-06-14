@@ -12,7 +12,7 @@
             <div class="hero-text" style="order:1;">
                 {{-- Mobile photo --}}
                 <div class="hero-mob-photo">
-                    <div style="border-radius:2.5rem;overflow:hidden;aspect-ratio:4/5;max-width:280px;margin:0 auto 2rem;box-shadow:0 25px 50px rgba(13,148,136,0.2);position:relative;">
+                    <div style="border-radius:2.5rem;overflow:hidden;aspect-ratio:4/5;max-width:240px;margin:0 auto 2rem;box-shadow:0 25px 50px rgba(13,148,136,0.2);position:relative;">
                         <div style="width:100%;height:100%;background:linear-gradient(135deg,#0d9488,#14b8a6,#0ea5e9);display:flex;align-items:center;justify-content:center;">
                             @if(!empty($settings['hero_image_path']))
                                 <img src="{{ Storage::url($settings['hero_image_path']) }}" style="width:100%;height:100%;object-fit:cover;">
@@ -35,7 +35,7 @@
                 </div>
 
                 {{-- Name --}}
-                <h1 style="font-family:'Manrope',sans-serif;font-size:clamp(2.2rem,5vw,3.75rem);font-weight:800;color:#0f172a;line-height:1.1;letter-spacing:-0.02em;margin:0 0 0.6rem;">{{ $settings['site_name'] ?? 'Yoga Aris Purwanto' }}</h1>
+                <h1 style="font-family:'Manrope',sans-serif;font-size:clamp(2.2rem,5vw,3.75rem);font-weight:800;color:#0f172a;line-height:1.25;letter-spacing:-0.02em;margin:0 0 0.6rem;">{{ $settings['site_name'] ?? 'Yoga Aris Purwanto' }}</h1>
 
                 {{-- Role --}}
                 <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(1.2rem,3vw,1.9rem);font-weight:700;color:#0d9488;margin:0 0 0.35rem;">{{ __($settings['site_role'] ?? 'IT Specialist') }}</h2>
@@ -66,7 +66,7 @@
                 </div>
 
                 {{-- Stats --}}
-                <div style="padding-top:1.75rem;border-top:1.5px solid #e2e8f0;display:grid;grid-template-columns:repeat(3,1fr);gap:0.85rem;max-width:480px;">
+                <div class="hero-stats" style="padding-top:1.75rem;border-top:1.5px solid #e2e8f0;display:grid;gap:0.85rem;max-width:480px;">
                     @foreach([($settings['years_experience'] ?? '8+')=>__('Years Experience'),($settings['projects_count'] ?? '50+')=>__('Projects Delivered'),($settings['client_satisfaction'] ?? '100%')=>__('Client Satisfaction')] as $n=>$l)
                     <div style="background:#fff;border:1.5px solid #d1fae5;border-radius:1rem;padding:1rem 0.85rem;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
                         <div style="font-family:'Manrope',sans-serif;font-size:1.6rem;font-weight:800;color:#0d9488;line-height:1;">{{ $n }}</div>
@@ -104,6 +104,19 @@
 
 <style>
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.6;transform:scale(1.2)}}
+
+/* Mobile UI Fixes */
+.hero-stats { grid-template-columns: 1fr; }
+@media(min-width: 480px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+@media(min-width: 600px) { .hero-stats { grid-template-columns: repeat(3, 1fr); } }
+
+.pad-section { padding: 2.5rem 0 !important; }
+.skill-card { padding: 1.5rem !important; }
+@media(min-width:768px){
+    .pad-section { padding: 4rem 0 !important; }
+    .skill-card { padding: 2.75rem !important; }
+}
+
 @media(min-width:900px){
     .hero-section{
         min-height:auto!important;
@@ -122,7 +135,7 @@
 </style>
 
 {{-- SKILLS --}}
-<section id="skills" style="padding:4rem 0;background:#fff;position:relative;overflow:hidden;">
+<section id="skills" class="pad-section" style="background:#fff;position:relative;overflow:hidden;">
     {{-- subtle background accent --}}
     <div style="position:absolute;top:0;right:0;width:400px;height:400px;background:radial-gradient(circle,#0d94880a 0%,transparent 70%);pointer-events:none;"></div>
     
@@ -136,7 +149,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2.5rem;">
             @foreach($skills as $category => $items)
             @php $firstItem = $items->first(); @endphp
-            <div class="card" style="padding:2.75rem;transition:all 0.4s ease;position:relative;" onmouseover="this.style.transform='translateY(-10px)';this.style.borderColor='{{ $firstItem->color }}40'" onmouseout="this.style.transform='none';this.style.borderColor='#f1f5f9'">
+            <div class="card skill-card" style="transition:all 0.4s ease;position:relative;" onmouseover="this.style.transform='translateY(-10px)';this.style.borderColor='{{ $firstItem->color }}40'" onmouseout="this.style.transform='none';this.style.borderColor='#f1f5f9'">
                 <div style="width:64px;height:64px;border-radius:1.25rem;background:{{ $firstItem->color }}12;display:flex;align-items:center;justify-content:center;margin-bottom:2rem;">
                     <svg style="width:32px;height:32px;color:{{ $firstItem->color }};" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $firstItem->icon_path }}"/></svg>
                 </div>
@@ -156,7 +169,7 @@
 </section>
 
 {{-- EXPERIENCE --}}
-<section id="experience" style="padding:4rem 0;background:#F8FAFC;" x-data="{ 
+<section id="experience" class="pad-section" style="background:#F8FAFC;" x-data="{ 
     showExp: false, 
     activeExp: {title:'', company:'', period:'', desc:'', details: []},
     openExp(title, company, period, desc, details) {
@@ -275,7 +288,7 @@
 </section>
 
 {{-- PORTFOLIO --}}
-<section id="portfolio" style="padding:4rem 0;background:#fff;position:relative;" x-data="{ 
+<section id="portfolio" class="pad-section" style="background:#fff;position:relative;" x-data="{ 
     showProj: false, 
     activeProj: {name:'', desc:'', tags:[], gradient:'', url:''},
     openProj(name, desc, tags, gradient, url) {
@@ -447,7 +460,7 @@
 </section>
 
 {{-- CONTACT --}}
-<section id="contact" style="padding:4rem 0;background:linear-gradient(135deg,#0f766e,#0d9488 50%,#0ea5e9);">
+<section id="contact" class="pad-section" style="background:linear-gradient(135deg,#0f766e,#0d9488 50%,#0ea5e9);">
     <div style="max-width:680px;margin:0 auto;padding:0 2rem;text-align:center;">
         <span style="font-size:0.78rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#99f6e4;display:block;margin-bottom:0.5rem;">{{ __('Let\'s Connect') }}</span>
         <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:1.25rem;">{{ __('Got a Project in Mind?') }}</h2>
