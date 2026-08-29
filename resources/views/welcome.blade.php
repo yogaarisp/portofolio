@@ -1,6 +1,16 @@
 @extends('layouts.app')
 @section('content')
 
+@php
+$heroRoles = collect(explode(',', $settings['hero_roles'] ?? ''))
+    ->map(fn ($r) => trim($r))
+    ->filter()
+    ->map(fn ($r) => __($r));
+if ($heroRoles->isEmpty()) {
+    $heroRoles = collect([__($settings['site_role'] ?? 'IT Specialist'), 'Network Engineer', 'Fullstack Developer']);
+}
+@endphp
+
 <x-navbar />
 
 {{-- HERO --}}
@@ -9,7 +19,7 @@
         <div class="hero-grid" style="display:grid;grid-template-columns:1fr;gap:3rem;align-items:center;">
 
             {{-- LEFT --}}
-            <div class="hero-text" style="order:1;">
+            <div class="hero-text reveal" style="order:1;">
                 {{-- Mobile photo --}}
                 <div class="hero-mob-photo">
                     <div style="border-radius:2.5rem;overflow:hidden;aspect-ratio:4/5;max-width:240px;margin:0 auto 2rem;box-shadow:0 25px 50px rgba(13,148,136,0.2);position:relative;">
@@ -37,8 +47,8 @@
                 {{-- Name --}}
                 <h1 style="font-family:'Manrope',sans-serif;font-size:clamp(2.2rem,5vw,3.75rem);font-weight:800;color:#0f172a;line-height:1.25;letter-spacing:-0.02em;margin:0 0 0.6rem;">{{ $settings['site_name'] ?? 'Yoga Aris Purwanto' }}</h1>
 
-                {{-- Role --}}
-                <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(1.2rem,3vw,1.9rem);font-weight:700;color:#0d9488;margin:0 0 0.35rem;">{{ __($settings['site_role'] ?? 'IT Specialist') }}</h2>
+                {{-- Role (typed) --}}
+                <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(1.2rem,3vw,1.9rem);font-weight:700;color:#0d9488;margin:0 0 0.35rem;min-height:1.2em;"><span id="typed-role">{{ $heroRoles->first() }}</span><span id="type-caret" aria-hidden="true" style="font-weight:400;animation:blink 1s step-end infinite;">|</span></h2>
                 <p style="font-size:0.95rem;font-weight:500;color:#64748b;margin:0 0 1.5rem;">{{ __($settings['site_subrole'] ?? '') }}</p>
 
                 {{-- Description --}}
@@ -68,8 +78,9 @@
                 {{-- Stats --}}
                 <div class="hero-stats" style="padding-top:1.75rem;border-top:1.5px solid #e2e8f0;display:grid;gap:0.85rem;max-width:480px;">
                     @foreach([($settings['years_experience'] ?? '8+')=>__('Years Experience'),($settings['projects_count'] ?? '50+')=>__('Projects Delivered'),($settings['client_satisfaction'] ?? '100%')=>__('Client Satisfaction')] as $n=>$l)
+                    @php preg_match('/^([\d.,]+)\s*(.*)$/u', trim($n), $sm); @endphp
                     <div style="background:#fff;border:1.5px solid #d1fae5;border-radius:1rem;padding:1rem 0.85rem;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
-                        <div style="font-family:'Manrope',sans-serif;font-size:1.6rem;font-weight:800;color:#0d9488;line-height:1;">{{ $n }}</div>
+                        <div class="stat-num" {{ !empty($sm[1]) ? 'data-target="'.str_replace(',', '', $sm[1]).'" data-suffix="'.($sm[2] ?? '').'"' : '' }} style="font-family:'Manrope',sans-serif;font-size:1.6rem;font-weight:800;color:#0d9488;line-height:1;">{{ $n }}</div>
                         <div style="font-size:0.78rem;font-weight:600;color:#64748b;margin-top:0.3rem;line-height:1.3;">{{ $l }}</div>
                     </div>
                     @endforeach
@@ -77,7 +88,7 @@
             </div>
 
             {{-- RIGHT: Photo --}}
-            <div class="hero-desk-photo" style="order:2;display:flex;justify-content:center;align-items:center;position:relative;">
+            <div class="hero-desk-photo reveal" style="order:2;display:flex;justify-content:center;align-items:center;position:relative;--rd:150ms;">
                 <div style="position:absolute;inset:-2rem;background:radial-gradient(ellipse at center,rgba(13,148,136,0.1) 0%,transparent 70%);border-radius:3rem;pointer-events:none;"></div>
                 <div style="position:relative;width:100%;max-width:450px;aspect-ratio:4/5;border-radius:2.5rem;overflow:hidden;box-shadow:0 30px 60px -10px rgba(13,148,136,0.25),0 0 0 1.5px rgba(255,255,255,0.7);">
                     <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(15,23,42,0.55) 100%);z-index:1;pointer-events:none;"></div>
@@ -132,6 +143,43 @@
     .hero-desk-photo{display:none!important;}
     .hero-mob-photo{display:block!important;}
 }
+
+/* ===== Scroll Reveal ===== */
+.reveal:not(.revealed){opacity:0!important;transform:translateY(28px)!important;}
+.reveal.revealed{opacity:1!important;transform:none!important;transition:opacity .7s ease var(--rd,0ms),transform .7s ease var(--rd,0ms)!important;}
+
+/* ===== Back to Top ===== */
+#back-to-top{opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease,box-shadow .3s ease;}
+#back-to-top.visible{opacity:1;pointer-events:auto;}
+
+/* ===== Dark Mode ===== */
+html.dark body{background:#0b1220!important;}
+html.dark [style*="background:#fff"]{background-color:#111a2c!important;}
+html.dark [style*="background:#f8fafc"],html.dark [style*="background:#F8FAFC"]{background-color:#0f1a2e!important;}
+html.dark [style*="background:#f5faf8"]{background-color:#0b1220!important;}
+html.dark [style*="background:#f1f5f9"],html.dark [style*="background:#eaefed"]{background-color:#18243d!important;}
+html.dark header#navbar{background:rgba(11,18,32,0.88)!important;border-bottom-color:#1e2a44!important;}
+html.dark #mob-menu{background:#0b1220!important;}
+html.dark [style*="border-top:1px solid #e2e8f0"],html.dark [style*="border-top:1.5px solid #e2e8f0"]{border-top-color:#1e2a44!important;}
+html.dark [style*="border-bottom:1px solid #e2e8f0"]{border-bottom-color:#1e2a44!important;}
+html.dark [style*="border:1px solid #e2e8f0"],html.dark [style*="border:1.5px solid #e2e8f0"],html.dark [style*="border:2px solid #e2e8f0"]{border-color:#1e2a44!important;}
+html.dark [style*="border:1.5px solid #d1fae5"]{border-color:#16352e!important;}
+html.dark [style*="background:#bcc9c6"]{background-color:#24334f!important;}
+html.dark [style*="border:4px solid #F8FAFC"],html.dark [style*="border:4px solid #f8fafc"]{border-color:#0f1a2e!important;}
+html.dark [style*="color:#0f172a"]{color:#f1f5f9!important;}
+html.dark [style*="color:#1e293b"]{color:#e2e8f0!important;}
+html.dark [style*="color:#334155"],html.dark [style*="color:#475569"]{color:#c3cede!important;}
+html.dark [style*="color:#64748b"]{color:#8fa1bb!important;}
+html.dark .card{background-color:#111a2c!important;border-color:#1e2a44!important;}
+html.dark .bg-white{background-color:#111a2c!important;}
+html.dark .bg-slate-50{background-color:#0f1a2e!important;}
+html.dark .text-slate-900{color:#f1f5f9!important;}
+html.dark .text-slate-500,html.dark .text-slate-600,html.dark .text-slate-700{color:#c3cede!important;}
+html.dark .text-slate-400{color:#8fa1bb!important;}
+html.dark #dark-toggle{background:#18243d!important;color:#cbd5e1!important;}
+#dark-toggle .icon-sun{display:none;}
+html.dark #dark-toggle .icon-sun{display:block!important;}
+html.dark #dark-toggle .icon-moon{display:none!important;}
 </style>
 
 {{-- SKILLS --}}
@@ -140,7 +188,7 @@
     <div style="position:absolute;top:0;right:0;width:400px;height:400px;background:radial-gradient(circle,#0d94880a 0%,transparent 70%);pointer-events:none;"></div>
     
     <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
-        <div style="text-align:center;max-width:700px;margin:0 auto 5rem;">
+        <div class="reveal" style="text-align:center;max-width:700px;margin:0 auto 5rem;">
             <span style="font-size:0.85rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#0d9488;display:block;margin-bottom:0.75rem;">{{ __('Skills') }}</span>
             <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(2.2rem,5vw,3.25rem);font-weight:800;color:#0f172a;line-height:1.1;margin-bottom:1.25rem;">{{ __('Core Competencies') }}</h2>
             <p style="color:#64748b;font-size:1.1rem;line-height:1.75;">{{ __('IT comprehensive skills that blend robust infrastructure management with modern software innovation.') }}</p>
@@ -149,7 +197,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2.5rem;">
             @foreach($skills as $category => $items)
             @php $firstItem = $items->first(); @endphp
-            <div class="card skill-card" style="transition:all 0.4s ease;position:relative;" onmouseover="this.style.transform='translateY(-10px)';this.style.borderColor='{{ $firstItem->color }}40'" onmouseout="this.style.transform='none';this.style.borderColor='#f1f5f9'">
+            <div class="card skill-card reveal" style="transition:all 0.4s ease;position:relative;--rd:{{ ($loop->index % 3) * 90 }}ms;" onmouseover="this.style.transform='translateY(-10px)';this.style.borderColor='{{ $firstItem->color }}40'" onmouseout="this.style.transform='none';this.style.borderColor='#f1f5f9'">
                 <div style="width:64px;height:64px;border-radius:1.25rem;background:{{ $firstItem->color }}12;display:flex;align-items:center;justify-content:center;margin-bottom:2rem;">
                     <svg style="width:32px;height:32px;color:{{ $firstItem->color }};" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $firstItem->icon_path }}"/></svg>
                 </div>
@@ -178,7 +226,7 @@
     }
 }" x-init="$watch('showExp', value => { document.body.style.overflow = value ? 'hidden' : 'auto'; })">
     <div style="max-width:860px;margin:0 auto;padding:0 2rem;">
-        <div style="margin-bottom:3.5rem;">
+        <div class="reveal" style="margin-bottom:3.5rem;">
             <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:800;color:#0f172a;margin:0 0 0.6rem;">{{ __('Career Journey') }}</h2>
             <p style="color:#64748b;font-size:1.05rem;line-height:1.7;">{{ __('A timeline of my professional experience in IT infrastructure, technical support, and system development.') }}</p>
         </div>
@@ -191,7 +239,7 @@
             <div style="display:flex;flex-direction:column;gap:2rem;">
 
                 @foreach($experiences as $exp)
-                <div style="position:relative;padding-left:4rem;">
+                <div class="reveal" style="position:relative;padding-left:4rem;--rd:{{ ($loop->index % 3) * 90 }}ms;">
                     <div style="position:absolute;left:16px;top:1.5rem;width:16px;height:16px;border-radius:50%;background:{{ $exp->dot_color }};border:4px solid #F8FAFC;box-shadow:0 0 0 2px {{ $exp->dot_color }};z-index:1;"></div>
                     <div class="card" 
                         style="padding:1.5rem 1.75rem;cursor:pointer;transition:all 0.3s ease;" 
@@ -290,113 +338,54 @@
 {{-- PORTFOLIO --}}
 <section id="portfolio" class="pad-section" style="background:#fff;position:relative;" x-data="{ 
     showProj: false, 
-    activeProj: {name:'', desc:'', tags:[], gradient:'', url:''},
-    openProj(name, desc, tags, gradient, url) {
-        this.activeProj = {name, desc, tags, gradient, url};
+    activeProj: {name:'', desc:'', tags:[], gradient:'', url:'', github:'', img:''},
+    openProj(name, desc, tags, gradient, url, github, img) {
+        this.activeProj = {name, desc, tags, gradient, url, github, img};
         this.showProj = true;
     }
 }" x-init="$watch('showProj', value => { document.body.style.overflow = value ? 'hidden' : 'auto'; })">
     <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
-        <div style="text-align:center;max-width:700px;margin:0 auto 5rem;">
+        <div class="reveal" style="text-align:center;max-width:700px;margin:0 auto 5rem;">
             <span style="font-size:0.85rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#0d9488;display:block;margin-bottom:0.75rem;">{{ __('Featured Work') }}</span>
             <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(2.2rem,5vw,3.25rem);font-weight:800;color:#0f172a;line-height:1.1;margin-bottom:1.25rem;">{{ __('Featured Projects') }}</h2>
             <p style="color:#64748b;font-size:1.1rem;line-height:1.75;">{{ __('A collection of complex IT solutions, from robust infrastructure setups to custom software systems.') }}</p>
         </div>
         
-        <div x-data="{ 
-            atBeginning: true,
-            atEnd: false,
-            get activeIndex() {
-                if (!this.$refs.slider) return 0;
-                let scrollLeft = this.$refs.slider.scrollLeft;
-                let itemWidth = this.$refs.slider.firstElementChild.getBoundingClientRect().width + 32;
-                return Math.round(scrollLeft / itemWidth);
-            },
-            next() {
-                let itemWidth = this.$refs.slider.firstElementChild.getBoundingClientRect().width + 32;
-                this.$refs.slider.scrollBy({ left: itemWidth, behavior: 'smooth' });
-            },
-            prev() {
-                let itemWidth = this.$refs.slider.firstElementChild.getBoundingClientRect().width + 32;
-                this.$refs.slider.scrollBy({ left: -itemWidth, behavior: 'smooth' });
-            },
-            update() {
-                this.atBeginning = this.$refs.slider.scrollLeft <= 20;
-                this.atEnd = (this.$refs.slider.scrollLeft + this.$refs.slider.offsetWidth) >= (this.$refs.slider.scrollWidth - 20);
-            }
-        }" style="position:relative;">
-            
-            {{-- Carousel Track --}}
-            <div 
-                x-ref="slider"
-                @scroll.debounce.15ms="update()"
-                class="no-scrollbar"
-                style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2rem;padding-bottom:3rem;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;margin:0 -1rem;padding:0 1rem 3rem;"
-            >
-                @foreach($projects as $p)
-                <div style="flex:0 0 85%;scroll-snap-align:center;max-width:380px;">
-                    <div class="card" 
-                        style="height:100%;display:flex;flex-direction:column;background:#fff;border-radius:1.5rem;overflow:hidden;border:1px solid #f1f5f9;transition:all 0.4s ease;cursor:pointer;" 
-                        onmouseover="this.style.transform='translateY(-10px)';this.style.boxShadow='0 20px 40px rgba(0,0,0,0.1)'" 
-                        onmouseout="this.style.transform='none';this.style.boxShadow='none'"
-                        @click="openProj({{ Js::from(__($p->name)) }}, {{ Js::from(__($p->description)) }}, {{ Js::from($p->tags ?? []) }}, {{ Js::from($p->gradient) }}, {{ Js::from($p->url ?? '#') }})">
-                        <div style="height:200px;background:{{ $p->gradient }};display:flex;align-items:center;justify-content:center;position:relative;">
-                            <div style="position:absolute;inset:0;background:rgba(0,0,0,0.03);"></div>
-                            <svg style="width:60px;height:60px;color:rgba(255,255,255,0.8);z-index:1;" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/></svg>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.5rem;">
+            @foreach($projects as $p)
+            <div class="reveal" style="--rd:{{ ($loop->index % 4) * 70 }}ms;">
+                <div class="card"
+                    style="height:100%;display:flex;flex-direction:column;background:#fff;border-radius:1.25rem;overflow:hidden;border:1px solid #f1f5f9;transition:all 0.4s ease;cursor:pointer;"
+                    onmouseover="this.style.transform='translateY(-8px)';this.style.boxShadow='0 20px 40px rgba(0,0,0,0.1)'"
+                    onmouseout="this.style.transform='none';this.style.boxShadow='none'"
+                    @click="openProj({{ Js::from(__($p->name)) }}, {{ Js::from(__($p->description)) }}, {{ Js::from($p->tags ?? []) }}, {{ Js::from($p->gradient) }}, {{ Js::from($p->url ?? '#') }}, {{ Js::from($p->github_url ?? '') }}, {{ Js::from($p->preview_url) }})">
+                    <div style="height:150px;background:{{ $p->gradient }};position:relative;overflow:hidden;border-bottom:1px solid #f1f5f9;">
+                        @if($p->preview_url)
+                        <img src="{{ $p->preview_url }}" alt="{{ __($p->name) }}" loading="lazy"
+                             style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 0.5s ease;background:#fff;"
+                             onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'"
+                             onerror="this.style.display='none'">
+                        @else
+                        <div style="position:absolute;inset:0;background:rgba(0,0,0,0.03);"></div>
+                        <svg style="width:48px;height:48px;color:rgba(255,255,255,0.8);z-index:1;" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/></svg>
+                        @endif
+                    </div>
+                    <div style="padding:1.1rem 1.25rem;flex:1;display:flex;flex-direction:column;">
+                        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.7rem;">
+                            @foreach($p->tags ?? [] as $tag)
+                            <span style="font-size:0.6rem;font-weight:800;color:#0d9488;background:#f0fdfa;padding:0.2rem 0.6rem;border-radius:0.4rem;border:1px solid #ccfbf1;text-transform:uppercase;">{{ $tag }}</span>
+                            @endforeach
                         </div>
-                        <div style="padding:2rem;flex:1;display:flex;flex-direction:column;">
-                            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.25rem;">
-                                @foreach($p->tags ?? [] as $tag)
-                                <span style="font-size:0.7rem;font-weight:800;color:#0d9488;background:#f0fdfa;padding:0.3rem 0.75rem;border-radius:0.5rem;border:1px solid #ccfbf1;text-transform:uppercase;">{{ $tag }}</span>
-                                @endforeach
-                            </div>
-                            <h3 style="font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;color:#0f172a;margin-bottom:0.75rem;line-height:1.2;">{{ __($p->name) }}</h3>
-                            <p style="font-size:0.95rem;color:#64748b;line-height:1.6;margin-bottom:1.75rem;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">{{ __($p->description) }}</p>
-                            <div style="font-weight:800;color:#0d9488;font-size:0.95rem;display:inline-flex;align-items:center;gap:0.6rem;">
-                                {{ __('View Details') }}
-                                <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                            </div>
+                        <h3 style="font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:800;color:#0f172a;margin-bottom:0.5rem;line-height:1.25;">{{ __($p->name) }}</h3>
+                        <p style="font-size:0.85rem;color:#64748b;line-height:1.55;margin-bottom:1.1rem;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ __($p->description) }}</p>
+                        <div style="font-weight:800;color:#0d9488;font-size:0.85rem;display:inline-flex;align-items:center;gap:0.5rem;">
+                            {{ __('View Details') }}
+                            <svg style="width:15px;height:15px;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                         </div>
                     </div>
                 </div>
-                @endforeach
             </div>
-
-            {{-- Controls --}}
-            <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;margin-top:1rem;">
-                {{-- Dots --}}
-                <div style="display:flex;gap:0.5rem;">
-                    @foreach($projects as $index => $p)
-                    <div 
-                        class="dot"
-                        :style="activeIndex == {{ $index }} ? 'width:2rem;background:#0d9488' : 'width:0.5rem;background:#e2e8f0'"
-                        style="height:0.5rem;border-radius:9999px;transition:all 0.3s ease;"
-                    ></div>
-                    @endforeach
-                </div>
-
-                {{-- Buttons --}}
-                <div style="display:flex;gap:1rem;">
-                    <button 
-                        @click="prev()" 
-                        :style="atBeginning ? 'opacity:0.3;cursor:not-allowed' : 'opacity:1;cursor:pointer'"
-                        style="width:3rem;height:3rem;border-radius:1rem;background:#fff;border:2px solid #f1f5f9;color:#64748b;display:flex;align-items:center;justify-content:center;transition:all 0.2s;"
-                        onmouseover="if(this.style.opacity!='0.3') { this.style.borderColor='#0d9488'; this.style.color='#0d9488'; }"
-                        onmouseout="this.style.borderColor='#f1f5f9'; this.style.color='#64748b';"
-                    >
-                        <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                    </button>
-                    <button 
-                        @click="next()" 
-                        :style="atEnd ? 'opacity:0.3;cursor:not-allowed' : 'opacity:1;cursor:pointer'"
-                        style="width:3rem;height:3rem;border-radius:1rem;background:#fff;border:2px solid #f1f5f9;color:#64748b;display:flex;align-items:center;justify-content:center;transition:all 0.2s;"
-                        onmouseover="if(this.style.opacity!='0.3') { this.style.borderColor='#0d9488'; this.style.color='#0d9488'; }"
-                        onmouseout="this.style.borderColor='#f1f5f9'; this.style.color='#64748b';"
-                    >
-                        <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 
@@ -419,6 +408,11 @@
                 <div class="p-8 sm:p-10 overflow-y-auto relative z-10 custom-scrollbar flex-1">
                     {{-- Header Accent --}}
                     <div :style="'background:' + activeProj.gradient" style="position:absolute;top:0;left:0;right:0;height:6px;opacity:0.8;"></div>
+
+                    {{-- Preview Image --}}
+                    <template x-if="activeProj.img">
+                        <img :src="activeProj.img" :alt="activeProj.name" style="width:100%;height:260px;object-fit:cover;object-position:top;border-radius:1.25rem;margin:0.5rem 0 2rem;border:1px solid #f1f5f9;background:#fff;" onerror="this.remove()">
+                    </template>
 
                     <div class="flex justify-between items-start gap-4 mb-8 pt-2">
                         <div>
@@ -461,7 +455,7 @@
 
 {{-- CONTACT --}}
 <section id="contact" class="pad-section" style="background:linear-gradient(135deg,#0f766e,#0d9488 50%,#0ea5e9);">
-    <div style="max-width:680px;margin:0 auto;padding:0 2rem;text-align:center;">
+    <div class="reveal" style="max-width:680px;margin:0 auto;padding:0 2rem;text-align:center;">
         <span style="font-size:0.78rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#99f6e4;display:block;margin-bottom:0.5rem;">{{ __('Let\'s Connect') }}</span>
         <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:1.25rem;">{{ __('Got a Project in Mind?') }}</h2>
         <p style="color:#99f6e4;font-size:1.05rem;line-height:1.7;margin-bottom:2.5rem;">{{ __('Whether it\'s infrastructure, software development, or network engineering — I\'d love to help you get it done.') }}</p>
@@ -519,8 +513,90 @@
 </a>
 @endif
 
-@livewireScripts
-</body>
-</html>
+{{-- Back to Top --}}
+<button id="back-to-top" title="Kembali ke atas" style="position:fixed;bottom:2rem;left:2rem;z-index:9998;width:3rem;height:3rem;border-radius:50%;background:#0d9488;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(13,148,136,0.4);">
+    <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Scroll reveal
+    var revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+                if (e.isIntersecting) {
+                    var el = e.target;
+                    el.classList.add('revealed');
+                    io.unobserve(el);
+                    setTimeout(function() {
+                        el.classList.remove('reveal', 'revealed');
+                        el.style.removeProperty('--rd');
+                    }, 1000);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        revealEls.forEach(function(el) { io.observe(el); });
+    } else {
+        revealEls.forEach(function(el) { el.classList.add('revealed'); });
+    }
+
+    // Animated counters
+    function animateCounter(el) {
+        var target = parseFloat(el.dataset.target);
+        if (isNaN(target) || target <= 0) return;
+        var suffix = el.dataset.suffix || '';
+        var dur = 1400, start = null;
+        function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min((ts - start) / dur, 1);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+    var counters = document.querySelectorAll('.stat-num[data-target]');
+    if ('IntersectionObserver' in window) {
+        var cio = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+                if (e.isIntersecting) { animateCounter(e.target); cio.unobserve(e.target); }
+            });
+        }, { threshold: 0.4 });
+        counters.forEach(function(el) { cio.observe(el); });
+    }
+
+    // Typing effect
+    var roleEl = document.getElementById('typed-role');
+    var roles = @json($heroRoles);
+    if (roleEl && roles.length > 1) {
+        var ri = 0, ci = roles[0].length, del = true;
+        (function type() {
+            var word = roles[ri];
+            if (del) {
+                ci--;
+                if (ci < 0) { del = false; ri = (ri + 1) % roles.length; setTimeout(type, 400); return; }
+                roleEl.textContent = word.substring(0, ci);
+                setTimeout(type, 45);
+            } else {
+                ci++;
+                if (ci > word.length) { del = true; setTimeout(type, 1900); return; }
+                roleEl.textContent = word.substring(0, ci);
+                setTimeout(type, 80);
+            }
+        })();
+    }
+
+    // Back to top
+    var btt = document.getElementById('back-to-top');
+    if (btt) {
+        window.addEventListener('scroll', function() {
+            btt.classList.toggle('visible', window.scrollY > 400);
+        }, { passive: true });
+        btt.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+});
+</script>
 
 @endsection

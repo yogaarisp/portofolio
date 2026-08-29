@@ -11,7 +11,8 @@ class ProjectManager extends Component
 {
     use WithFileUploads;
 
-    public $name, $description, $tags, $gradient, $url, $status, $sort_order;
+    public $name, $description, $tags, $gradient, $image, $url, $github_url, $status, $sort_order;
+    public $currentImage;
     public $projectId;
     public $isEditing = false;
     public $showModal = false;
@@ -21,7 +22,9 @@ class ProjectManager extends Component
         'description' => 'nullable|string',
         'tags' => 'nullable|array',
         'gradient' => 'nullable|string',
+        'image' => 'nullable|image|max:2048',
         'url' => 'nullable|url',
+        'github_url' => 'nullable|url',
         'status' => 'required|in:draft,published',
         'sort_order' => 'required|integer',
     ];
@@ -43,7 +46,10 @@ class ProjectManager extends Component
         $this->description = '';
         $this->tags = [];
         $this->gradient = 'linear-gradient(135deg,#0d9488,#2dd4bf)';
+        $this->image = null;
+        $this->currentImage = null;
         $this->url = '';
+        $this->github_url = '';
         $this->status = 'published';
         $this->sort_order = Project::max('sort_order') + 1;
         $this->projectId = null;
@@ -65,7 +71,10 @@ class ProjectManager extends Component
         $this->description = $project->description;
         $this->tags = $project->tags ?? [];
         $this->gradient = $project->gradient;
+        $this->image = null;
+        $this->currentImage = $project->image_path;
         $this->url = $project->url;
+        $this->github_url = $project->github_url;
         $this->status = $project->status;
         $this->sort_order = $project->sort_order;
         
@@ -83,9 +92,14 @@ class ProjectManager extends Component
             'tags' => $this->tags,
             'gradient' => $this->gradient,
             'url' => $this->url,
+            'github_url' => $this->github_url,
             'status' => $this->status,
             'sort_order' => $this->sort_order,
         ];
+
+        if ($this->image) {
+            $data['image_path'] = $this->image->store('projects', 'public');
+        }
 
         Project::updateOrCreate(['id' => $this->projectId], $data);
 

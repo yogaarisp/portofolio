@@ -26,12 +26,16 @@
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-8">
         @foreach($this->projects as $project)
         <div class="bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col group hover:shadow-2xl hover:shadow-slate-200/50 transition-all duration-500">
-            <div class="h-48 relative overflow-hidden" style="background: {{ $project->gradient }}">
+            <div class="h-44 relative overflow-hidden" style="background: {{ $project->gradient }}">
+                @if($project->preview_url)
+                <img src="{{ $project->preview_url }}" alt="{{ $project->name }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover object-top">
+                @else
                 <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500"></div>
                 <div class="absolute inset-0 flex items-center justify-center">
                     <svg class="w-16 h-16 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 </div>
-                <div class="absolute top-6 right-6">
+                @endif
+                <div class="absolute top-4 right-4">
                     <span class="px-4 py-2 rounded-xl text-[0.6rem] font-black uppercase tracking-widest {{ $project->status === 'published' ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-300' }}">
                         {{ $project->status }}
                     </span>
@@ -131,10 +135,30 @@
                                     <div class="w-14 h-14 rounded-2xl border border-slate-100 shadow-inner" style="background: {{ $gradient }}"></div>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-3">
+                                <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest px-1">Screenshot Proyek</label>
+                                <div class="flex items-center gap-4">
+                                    @if($currentImage && !$image)
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::url($currentImage) }}" class="w-14 h-14 rounded-xl object-cover border border-slate-100 shadow-sm">
+                                    @endif
+                                    <input type="file" wire:model="image" accept="image/*" class="flex-1 text-sm font-bold text-slate-500 file:mr-4 file:py-3 file:px-6 file:rounded-xl file:border-0 file:bg-slate-50 file:text-slate-500 file:font-black file:text-[0.65rem] file:uppercase file:tracking-widest file:cursor-pointer hover:file:bg-primary-50 hover:file:text-primary-600 transition-all">
+                                </div>
+                                @error('image') <span class="text-rose-500 text-[0.65rem] font-bold uppercase">{{ $message }}</span> @enderror
+                                <p class="text-[0.65rem] text-slate-400 font-bold px-1">PNG/JPG maks 2MB. Jika dikosongkan, preview otomatis diambil dari link GitHub (kartu repo) atau screenshot halaman dari URL/Tautan Luar.</p>
+                            </div>
                             <div class="space-y-3">
                                 <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest px-1">URL / Tautan Luar</label>
-                                <input type="text" wire:model="url" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm font-bold text-slate-700 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all outline-none" placeholder="https://github.com/...">
+                                <input type="text" wire:model="url" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm font-bold text-slate-700 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all outline-none" placeholder="https://contoh-website.com">
                             </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-widest px-1">GitHub Repository</label>
+                            <input type="text" wire:model="github_url" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 text-sm font-bold text-slate-700 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 focus:bg-white transition-all outline-none" placeholder="https://github.com/username/nama-repo">
+                            <p class="text-[0.65rem] text-slate-400 font-bold px-1">Kosongkan jika tidak ingin menampilkan tombol GitHub di halaman publik.</p>
                         </div>
 
                         <div class="pt-10 flex items-center gap-4">
